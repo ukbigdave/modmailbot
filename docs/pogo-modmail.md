@@ -69,10 +69,13 @@ CADDY
 ```bash
 cd /srv/bots/ModMailPoGo
 sudo -Hu botuser git fetch origin refs/heads/claude/modmail-discord-login:refs/remotes/origin/claude/modmail-discord-login &&
+sudo -Hu botuser git merge-base --is-ancestor HEAD origin/claude/modmail-discord-login &&
 sudo -Hu botuser git switch claude/modmail-discord-login &&
 sudo -Hu botuser git merge --ff-only origin/claude/modmail-discord-login &&
 sudo -Hu botuser npm install --omit=dev --no-audit --no-fund
 ```
+
+The ancestry check stops the block if the login branch is missing any commits from the live checkout. Leave the local snippets.csv in place.
 
 ### 5. Configure the PoGo instance privately
 
