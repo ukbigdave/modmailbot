@@ -590,3 +590,20 @@ Examples:
 The `port` option also accepts the environment variable `PORT` without a prefix, but `MM_PORT` takes precedence.
 
 You can also supply environment variables by creating a file called `.env` in the bot's directory.
+
+### Discord login for local logs and attachments
+
+Omitting `logLogin` keeps the existing public routes. To enable login, set `url` to the public HTTPS origin (no trailing slash) and configure the following keys. Use a separate origin and session secret per instance. The PoGo deployment instructions include a private config example. [PoGo server setup](pogo-modmail.md)
+
+| Key | Value |
+| --- | --- |
+| `logLogin.clientId` | Discord application's public client ID |
+| `logLogin.clientSecret` | Discord OAuth2 client secret |
+| `logLogin.sessionSecret` | Random secret, at least 32 characters |
+| `logLogin.guildId` | Discord server whose Staff and Admin groups grant log access |
+| `logLogin.settingsFile` | Absolute path to support-bot's local v1 `config/settings.json`, readable by modmail |
+| `logLogin.logPath` | Optional public path segment for local log links. Defaults to `logs`. PoGo uses `pogo-modmail`. |
+
+Register `<url>/oauth/discord/callback` in the Discord Developer Portal. The application requests only `identify`. A five-minute signed state cookie binds the callback to the initiating browser and original local path. A signed, host-only, Secure, HttpOnly, SameSite=Lax session cookie carries the Discord user ID for 30 minutes. Access tokens are discarded after identity lookup.
+
+Each protected request reads the configured guild's current Staff and Admin role IDs. The bot already requests the Server Members Intent and uses its guild member cache, with one Discord REST lookup on a cache miss. Missing membership, unavailable guild or settings, and role removal deny access. The same check covers the legacy `/logs/<id>` route and local attachments. Files uploaded to Discord and links stored with an old host retain their original destinations.

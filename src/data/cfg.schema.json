@@ -477,6 +477,20 @@
       "type": "string"
     },
 
+    "logLogin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clientId", "clientSecret", "sessionSecret", "guildId", "settingsFile"],
+      "properties": {
+        "clientId": { "type": "string", "pattern": "^[0-9]{17,20}$" },
+        "clientSecret": { "type": "string", "minLength": 1 },
+        "sessionSecret": { "type": "string", "minLength": 32 },
+        "guildId": { "type": "string", "pattern": "^[0-9]{17,20}$" },
+        "settingsFile": { "type": "string", "pattern": "^/" },
+        "logPath": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "default": "logs" }
+      }
+    },
+
     "useGitForGitHubPlugins": {
       "$ref": "#/definitions/customBoolean",
       "default": false

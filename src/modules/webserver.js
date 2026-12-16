@@ -1,10 +1,8 @@
 const express = require("express");
 const helmet = require("helmet");
 const mime = require("mime");
-const url = require("url");
+const { registerLogRoutes, isLogStaff } = require("./logLogin");
 const fs = require("fs");
-const qs = require("querystring");
-const moment = require("moment");
 const config = require("../cfg");
 const threads = require("../data/threads");
 const attachments = require("../data/attachments");
@@ -57,8 +55,8 @@ function serveAttachments(req, res) {
 const server = express();
 server.use(helmet());
 
-server.get("/logs/:threadId", serveLogs);
-server.get("/attachments/:attachmentId/:filename", serveAttachments);
+registerLogRoutes(server, config, { logs: serveLogs, attachments: serveAttachments },
+  userId => isLogStaff(require("../bot"), config.logLogin, userId));
 
 server.on("error", err => {
   console.log("[WARN] Web server error:", err.message);

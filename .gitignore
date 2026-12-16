@@ -8,3 +8,6 @@
 /config.*
 *.config.ini
 !/config.example.ini
+
+# Local environment configuration may contain Discord login secrets
+/.env

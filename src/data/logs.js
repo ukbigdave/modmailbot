@@ -153,7 +153,8 @@ addStorageType("local", {
   },
 
   getUrl(thread) {
-    return utils.getSelfUrl(`logs/${thread.id}`);
+    const logPath = config.logLogin ? config.logLogin.logPath : "logs";
+    return utils.getSelfUrl(`${logPath}/${thread.id}`);
   },
 });
 

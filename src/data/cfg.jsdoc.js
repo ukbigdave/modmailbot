@@ -92,6 +92,13 @@
  * @property {number} [port=8890]
  * @property {string} [host="0.0.0.0"]
  * @property {string} [url]
+ * @property {object} [logLogin]
+ * @property {string} logLogin.clientId
+ * @property {string} logLogin.clientSecret
+ * @property {string} logLogin.sessionSecret
+ * @property {string} logLogin.guildId
+ * @property {string} logLogin.settingsFile
+ * @property {string} [logLogin.logPath="logs"]
  * @property {boolean} [useGitForGitHubPlugins=false]
  * @property {array} [extraIntents=[]]
  * @property {*} [dbType="sqlite"]
