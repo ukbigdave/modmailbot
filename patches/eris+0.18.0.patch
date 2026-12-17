@@ -1,0 +1,101 @@
+diff --git a/node_modules/eris/lib/gateway/Shard.js b/node_modules/eris/lib/gateway/Shard.js
+index 795af9b..9cfc440 100644
+--- a/node_modules/eris/lib/gateway/Shard.js
++++ b/node_modules/eris/lib/gateway/Shard.js
+@@ -395,7 +395,13 @@ class Shard extends EventEmitter {
+     switch (packet.op) {
+       case GatewayOPCodes.DISPATCH: {
+         if (!this.client.options.disableEvents[packet.t]) {
+-          this.wsEvent(packet);
++          try {
++            this.wsEvent(packet);
++          } catch (err) {
++            // Error messages can include the full packet. Log only the dispatch and stack frames.
++            const frames = typeof err?.stack === "string" ? err.stack.split("\n").filter(line => line.startsWith("    at ")) : [];
++            console.error(`Gateway dispatch ${packet.t} failed on shard ${this.id}`, frames.join("\n"));
++          }
+         }
+         break;
+       }
+diff --git a/node_modules/eris/lib/structures/Message.js b/node_modules/eris/lib/structures/Message.js
+index 7eac7d3..7c7751d 100644
+--- a/node_modules/eris/lib/structures/Message.js
++++ b/node_modules/eris/lib/structures/Message.js
+@@ -4,6 +4,7 @@ const Base = require("./Base");
+ const Endpoints = require("../rest/Endpoints");
+ const { MessageFlags } = require("../Constants");
+ const User = require("./User");
++const snapshotData = Symbol("snapshotData");
+ 
+ /**
+  * Represents a message
+@@ -86,12 +87,18 @@ class Message extends Base {
+         const channel = this._client.getChannel(this.messageReference.channelID);
+         let message;
+ 
+-        snapshot.message.id = this.messageReference.messageID;
++        const data = {
++          mentions: [],
++          ...snapshot.message,
++          id: this.messageReference.messageID,
++          channel_id: snapshot.message.channel_id ?? this.messageReference.channelID,
++          [snapshotData]: true,
++        };
+ 
+         if (channel) {
+-          message = channel.messages.update(snapshot.message, this._client);
++          message = channel.messages.update(data, this._client);
+         } else {
+-          message = new Message(snapshot.message, this._client);
++          message = new Message(data, this._client);
+         }
+ 
+         return {
+@@ -109,7 +116,7 @@ class Message extends Base {
+       } else {
+         this.author = new User(data.author, client);
+       }
+-    } else {
++    } else if (!data[snapshotData]) {
+       this._client.emit("error", new Error("MESSAGE_CREATE but no message author:\n" + JSON.stringify(data, null, 2)));
+     }
+ 
+@@ -147,13 +154,13 @@ class Message extends Base {
+     }
+ 
+     if (this.channel.guild) {
+-      if (data.member) {
++      if (data.member && this.author) {
+         data.member.id = this.author.id;
+         if (data.author) {
+           data.member.user = data.author;
+         }
+         this.member = this.channel.guild.members.update(data.member, this.channel.guild);
+-      } else if (this.channel.guild.members.has(this.author.id)) {
++      } else if (this.author && this.channel.guild.members.has(this.author.id)) {
+         this.member = this.channel.guild.members.get(this.author.id);
+       } else {
+         this.member = null;
+@@ -262,14 +269,16 @@ class Message extends Base {
+   get cleanContent() {
+     let cleanContent = (this.content && this.content.replace(/<a?(:\w+:)[0-9]+>/g, "$1")) || "";
+ 
+-    let authorName = this.author.username;
+-    if (this.channel.guild) {
+-      const member = this.channel.guild.members.get(this.author.id);
+-      if (member && member.nick) {
+-        authorName = member.nick;
++    if (this.author) {
++      let authorName = this.author.username;
++      if (this.channel.guild) {
++        const member = this.channel.guild.members.get(this.author.id);
++        if (member && member.nick) {
++          authorName = member.nick;
++        }
+       }
++      cleanContent = cleanContent.replace(new RegExp(`<@!?${this.author.id}>`, "g"), "@\u200b" + authorName);
+     }
+-    cleanContent = cleanContent.replace(new RegExp(`<@!?${this.author.id}>`, "g"), "@\u200b" + authorName);
+ 
+     if (this.mentions) {
+       this.mentions.forEach((mention) => {
