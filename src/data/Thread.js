@@ -714,7 +714,7 @@ class Thread {
   }
 
   /**
-   * @returns {Promise<ThreadMessage>}
+   * @returns {Promise<ThreadMessage|undefined>}
    */
   async getLatestThreadMessage() {
     const threadMessage = await knex("thread_messages")
@@ -1077,10 +1077,14 @@ class Thread {
   async recoverDowntimeMessages() {
     if (await isBlocked(this.user_id)) return;
 
+    // Staff can open a thread before its first DM. Without an ID from this
+    // thread, fetching recent DMs could replay a previous conversation.
+    const lastMessageId = (await this.getLatestThreadMessage())?.dm_message_id;
+    if (! utils.isSnowflake(lastMessageId)) return;
+
     const dmChannel = await bot.getDMChannel(this.user_id);
     if (! dmChannel) return;
 
-    const lastMessageId = (await this.getLatestThreadMessage()).dm_message_id;
     let messages = (await dmChannel.getMessages(50, null, lastMessageId, null))
       .reverse() // We reverse the array to send the messages in the proper order - Discord returns them newest to oldest
       .filter(msg => msg.author.id === this.user_id); // Make sure we're not recovering bot or system messages
