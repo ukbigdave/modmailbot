@@ -13,8 +13,8 @@ The [README](README.md) links to setup and operator documentation. Regenerate `d
 
 `master` follows the upstream [Dragory/modmailbot](https://github.com/Dragory/modmailbot). The owner's customisations live on separate branches. Check which checkout runs each one before rebasing, merging or deleting them.
 
-- `claude/modmail-discord-login`: the deployed PoGo build. It contains `custom-clean` plus Discord staff login for the log and attachment pages (`src/modules/logLogin.js`, [docs/pogo-modmail.md](https://github.com/ukbigdave/modmailbot/blob/claude/modmail-discord-login/docs/pogo-modmail.md) on that branch).
-- `custom-clean`: the earlier customisation set (custom plugins, PM2 config, staff log restrictions). Every commit is also on `claude/modmail-discord-login`.
-- `server-recovered`: a capture of a running server's state from April 2026, on a separate line of history. Keep it until every deployment has been mapped to a branch.
+- [production/pogo](https://github.com/ukbigdave/modmailbot/tree/production/pogo) is the PoGo deployment branch. It preserves the custom plugins, staff log authentication and the forwarded-message patch. Use [the deployment instructions](https://github.com/ukbigdave/modmailbot/blob/production/pogo/docs/pogo-modmail.md). Check the branch and working tree before any pull.
+- The old login and recovery branches are historical. The local VPS tag archive/vps-merge-a9b9558 points to the original merge. Its tracked tree matched production/pogo at dde80ca.
+- A dependency update on master does not deploy to PoGo. Test the change against the production branch and its login routes separately.
 
-New customisations branch from the deployment branch they target, not from `master`.
+New customisations branch from the deployment branch they target, not from master.
