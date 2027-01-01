@@ -14,7 +14,8 @@
     "generate-config-jsdoc": "node src/data/generateCfgJsdoc.js",
     "generate-plugin-api-docs": "jsdoc2md -t docs/plugin-api-template.hbs src/pluginApi.js > docs/plugin-api.md",
     "create-migration": "knex migrate:make",
-    "run-migrations": "knex migrate:latest"
+    "run-migrations": "knex migrate:latest",
+    "postinstall": "patch-package --error-on-fail"
   },
   "repository": {
     "type": "git",
@@ -39,6 +40,7 @@
     "mysql2": "^3.11.3",
     "node-fetch": "^2.7.0",
     "pacote": "^17.0.7",
+    "patch-package": "8.0.1",
     "public-ip": "^6.0.2",
     "sqlite3": "^5.1.7",
     "tmp": "^0.2.3",
