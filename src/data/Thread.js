@@ -1080,7 +1080,9 @@ class Thread {
     // Staff can open a thread before its first DM. Without an ID from this
     // thread, fetching recent DMs could replay a previous conversation.
     const lastMessageId = (await this.getLatestThreadMessage())?.dm_message_id;
-    if (! utils.isSnowflake(lastMessageId)) return;
+    // Require a canonical Discord snowflake that fits in an unsigned 64-bit ID.
+    if (typeof lastMessageId !== "string" || ! /^[1-9]\d{16,19}$/.test(lastMessageId)) return;
+    if (BigInt(lastMessageId) >= (1n << 64n)) return;
 
     const dmChannel = await bot.getDMChannel(this.user_id);
     if (! dmChannel) return;

@@ -39,8 +39,8 @@ test("a staff-opened thread with only an inbox header does not fetch previous DM
   assert.equal(openDM.mock.callCount(), 0);
 });
 
-for (const id of [null, "", "invalid"]) {
-  test(`a reply with DM ID ${JSON.stringify(id)} cannot trigger an unbounded history request`, async t => {
+for (const id of [null, "", "invalid", "00000000000000000", "012345678901234567", "18446744073709551616"]) {
+  test(`skip a reply with missing or malformed DM ID ${JSON.stringify(id)}`, async t => {
     const thread = new Thread({ id: "pending-" + id, user_id: userId });
     await addMessage(thread, type.TO_USER, id);
     const openDM = t.mock.method(bot, "getDMChannel", async () => ({ getMessages: async () => [] }));
