@@ -63,19 +63,19 @@ pogo.trainerhq.cc {
 CADDY
 ```
 
-### 4. Install the feature branch
+### 4. Install the PoGo production branch
 
 **david@**
 ```bash
-cd /srv/bots/ModMailPoGo
-sudo -Hu botuser git fetch origin refs/heads/claude/modmail-discord-login:refs/remotes/origin/claude/modmail-discord-login &&
-sudo -Hu botuser git merge-base --is-ancestor HEAD origin/claude/modmail-discord-login &&
-sudo -Hu botuser git switch claude/modmail-discord-login &&
-sudo -Hu botuser git merge --ff-only origin/claude/modmail-discord-login &&
-sudo -Hu botuser npm install --omit=dev --no-audit --no-fund
+cd /srv/bots/ModMailPoGo &&
+sudo -Hu botuser git fetch origin refs/heads/production/pogo:refs/remotes/origin/production/pogo &&
+sudo -Hu botuser git merge-base --is-ancestor HEAD origin/production/pogo &&
+sudo -Hu botuser git switch production/pogo &&
+sudo -Hu botuser git merge --ff-only origin/production/pogo &&
+sudo -Hu botuser npm ci --omit=dev --no-audit --no-fund
 ```
 
-The ancestry check stops the block if the login branch is missing any commits from the live checkout. Leave the local snippets.csv in place.
+Run this only in a deployment window with the botuser Node environment available. The ancestry check stops the block if the production branch is missing any commits from the live checkout. Leave the local snippets.csv in place.
 
 ### 5. Configure the PoGo instance privately
 
